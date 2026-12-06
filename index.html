@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EEF Alumni Tracker</title>
+  <link rel="icon" href="https://i.postimg.cc/W4gLKg68/eef-final-1-1.png" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f8fafc;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="appFrame" allow="clipboard-read; clipboard-write"></iframe>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyeCDaz0Jto-_m7YqJQe2Uuv2XbHM_nd9rZk6806I0FXsKa59lP-vNJSNMQR183bIx9Kw/exec";
+    document.getElementById("appFrame").src = GAS_URL + window.location.search;
+  </script>
+</body>
+</html>
