@@ -1,33 +1,230 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>EEF Alumni Tracker</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #fff; }
-    #loading {
-      position: fixed; inset: 0; display: flex;
-      align-items: center; justify-content: center; background: #fff;
-    }
-    #loading img { max-width: 60%; max-height: 40%; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a45">
+<title>EEF Alumni Tracker</title>
+
+<!-- ไอคอนแท็บเบราว์เซอร์ = โลโก้โครงการ -->
+<link rel="icon" type="image/png" href="https://i.postimg.cc/W4gLKg68/eef-final-1-1.png">
+<link rel="shortcut icon" href="https://i.postimg.cc/W4gLKg68/eef-final-1-1.png">
+<link rel="apple-touch-icon" href="https://i.postimg.cc/W4gLKg68/eef-final-1-1.png">
+
+<style>
+  :root {
+    --navy-deep: #07062b;
+    --navy: #0d0a45;
+    --indigo: #1b1478;
+    --teal: #1effdc;
+    --blue: #4a5bff;
+  }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--navy);
+    overflow: hidden;
+  }
+
+  /* ---------- เว็บแอปจริง (ซ่อนไว้จนโหลดเสร็จ) ---------- */
+  #app {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    transition: opacity .8s ease;
+  }
+  body.ready #app { opacity: 1; }
+
+  /* ---------- หน้าโหลด ---------- */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background:
+      radial-gradient(60% 45% at 18% 8%, rgba(30, 255, 220, .22), transparent 70%),
+      radial-gradient(50% 40% at 85% 25%, rgba(74, 91, 255, .28), transparent 70%),
+      radial-gradient(70% 60% at 50% 110%, rgba(27, 20, 120, .9), transparent 70%),
+      linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    transition: opacity .9s ease, visibility .9s ease;
+  }
+  body.ready #splash {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* แสงออโรร่าเลื่อนช้า ๆ */
+  .aurora {
+    position: absolute;
+    inset: -20%;
+    background:
+      conic-gradient(from 200deg at 30% 0%, transparent 0 55%, rgba(30,255,220,.10) 62%, transparent 72%),
+      conic-gradient(from 160deg at 75% 0%, transparent 0 58%, rgba(74,91,255,.14) 66%, transparent 76%);
+    filter: blur(24px);
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translateX(-3%) rotate(-1deg); }
+    to   { transform: translateX(3%)  rotate(1deg); }
+  }
+
+  /* ดาว (สร้างด้วย JS) */
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    animation: twinkle var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(.6); }
+    50%      { opacity: var(--o, .8); transform: scale(1); }
+  }
+
+  /* โลโก้ */
+  .logo-wrap {
+    position: relative;
+    width: clamp(150px, 26vmin, 230px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    animation: float 3.6s ease-in-out infinite;
+  }
+  .logo-wrap::before {            /* วงแสงหลังโลโก้ */
+    content: "";
+    position: absolute;
+    inset: -22%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(30,255,220,.35) 0%, rgba(74,91,255,.18) 45%, transparent 70%);
+    animation: pulse 3.6s ease-in-out infinite;
+  }
+  .logo-wrap img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 28px rgba(30,255,220,.35));
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: .65; transform: scale(.94); }
+    50%      { opacity: 1;   transform: scale(1.06); }
+  }
+
+  /* แท่งโหลด */
+  .bar {
+    position: relative;
+    width: clamp(180px, 34vmin, 280px);
+    height: 8px;
+    margin-top: clamp(28px, 6vmin, 48px);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .10);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+    overflow: hidden;
+  }
+  .bar-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--teal), var(--blue));
+    box-shadow: 0 0 16px rgba(30, 255, 220, .65);
+    transition: width .25s ease-out;
+  }
+  .bar-fill::after {              /* ประกายวิ่งบนแท่ง */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: shine 1.4s linear infinite;
+  }
+  @keyframes shine { to { transform: translateX(100%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora, .logo-wrap, .logo-wrap::before, .star, .bar-fill::after { animation: none; }
+    .star { opacity: .5; }
+    #app, #splash { transition-duration: .01s; }
+  }
+</style>
 </head>
 <body>
-  <div id="loading">
-    <img src="https://i.postimg.cc/W4gLKg68/eef-final-1-1.png" alt="EEF">
-  </div>
-  <iframe id="app" title="EEF Alumni Tracker" allow="clipboard-write"></iframe>
 
-  <script>
-    var BASE = "https://script.google.com/macros/s/AKfycbyeCDaz0Jto-_m7YqJQe2Uuv2XbHM_nd9rZk6806I0FXsKa59lP-vNJSNMQR183bIx9Kw/exec";
-    var frame = document.getElementById("app");
-    // ส่งต่อ ?p=track / ?p=admin จากลิงก์ GitHub เข้าไปให้ Apps Script
-    frame.src = BASE + location.search;
-    frame.onload = function () {
-      document.getElementById("loading").style.display = "none";
-    };
-  </script>
+<div id="splash" aria-hidden="true">
+  <div class="aurora"></div>
+  <div class="logo-wrap">
+    <img src="https://i.postimg.cc/W4gLKg68/eef-final-1-1.png" alt="">
+  </div>
+  <div class="bar"><div class="bar-fill" id="fill"></div></div>
+</div>
+
+<iframe id="app" title="EEF Alumni Tracker" allow="clipboard-write"></iframe>
+
+<script>
+  // ลิงก์เว็บแอป Apps Script (ถ้า Deploy ใหม่แล้ว URL เปลี่ยน ให้แก้ตรงนี้)
+  var BASE = "https://script.google.com/macros/s/AKfycbyeCDaz0Jto-_m7YqJQe2Uuv2XbHM_nd9rZk6806I0FXsKa59lP-vNJSNMQR183bIx9Kw/exec";
+
+  var MIN_SHOW = 1800;   // แสดงหน้าโหลดอย่างน้อยกี่ มิลลิวินาที (กันกะพริบ)
+  var MAX_WAIT = 20000;  // รอนานสุด แล้วเปิดเว็บทั้งที่ยังโหลดไม่เสร็จ
+
+  var startTime = Date.now();
+  var fill = document.getElementById("fill");
+  var frame = document.getElementById("app");
+  var done = false;
+
+  // ---------- ดาว ----------
+  (function () {
+    var splash = document.getElementById("splash");
+    for (var i = 0; i < 55; i++) {
+      var s = document.createElement("span");
+      var size = Math.random() * 2.2 + 0.8;
+      s.className = "star";
+      s.style.cssText =
+        "left:" + (Math.random() * 100) + "%;" +
+        "top:" + (Math.random() * 100) + "%;" +
+        "width:" + size + "px;height:" + size + "px;" +
+        "--d:" + (3 + Math.random() * 4) + "s;" +
+        "--delay:" + (Math.random() * 4) + "s;" +
+        "--o:" + (0.4 + Math.random() * 0.6) + ";";
+      splash.appendChild(s);
+    }
+  })();
+
+  // ---------- แท่งโหลด: วิ่งช้าลงเรื่อย ๆ จนถึง ~90% แล้วรอหน้าเว็บโหลดเสร็จ ----------
+  var timer = setInterval(function () {
+    if (done) return;
+    var t = Date.now() - startTime;
+    var pct = 90 * (1 - Math.exp(-t / 2200));
+    fill.style.width = pct.toFixed(1) + "%";
+  }, 120);
+
+  function finish() {
+    if (done) return;
+    done = true;
+    clearInterval(timer);
+    fill.style.width = "100%";
+    var wait = Math.max(0, MIN_SHOW - (Date.now() - startTime));
+    setTimeout(function () {
+      document.body.classList.add("ready");   // fade หน้าโหลดออก เว็บค่อย ๆ ขึ้น
+    }, wait + 350);
+  }
+
+  frame.addEventListener("load", function () { setTimeout(finish, 300); });
+  setTimeout(finish, MAX_WAIT);
+
+  // ส่งต่อ ?p=track / ?p=admin จากลิงก์ GitHub เข้าไปให้ Apps Script
+  frame.src = BASE + location.search;
+</script>
 </body>
 </html>
